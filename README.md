@@ -247,7 +247,7 @@ Result:
 
 
 ## Limitations
-* Several developing countries contained `0` values for `GDP` and `Life expectancy` across certain years and had to be excluded (`WHERE GDP > 0` and `WHERE `Life expectancy` > 0`) during statistical calculations so unreported figures did not pull averages down.
+* Several developing countries rows contained `0` values for `GDP` and `Life expectancy` and had to be excluded (`WHERE GDP > 0` and `WHERE `Life expectancy` > 0`) during calculations so unreported figures did not pull averages down.
 
 
 
