@@ -100,7 +100,7 @@ SET t1.Status = 'Developing'
 WHERE t1.Status = ''
   AND t2.Status <> ''
   AND t2.Status = 'Developing';
----7 rows affected with 1 blsnk left
+---7 rows affected with 1 blank left
 
 
 -- Backfill 'Developed' status
@@ -124,7 +124,7 @@ WHERE t1.Status = ''
 
 ---
 
-### 3. Dealing With Missing Values on the `Life Expentancy` Column
+### 3. Dealing With Missing Values on the `Life Expectancy` Column
 Two records (**Afghanistan 2018** and **Albania 2018**) had blank `Life expectancy` fields. Because national life expectancy changes gradually year-over-year, I imputed the missing figures by averaging each country's preceding year (`Year - 1`) and following year (`Year + 1`):
 
 ```sql
@@ -183,7 +183,7 @@ Result:
 
 <img width="547" height="207" alt="image" src="https://github.com/user-attachments/assets/d7b859e4-52c0-4cfa-ae29-cda4a828fe6d" />
 
--  Haiti and Zimbabwe Eritrea, Uganda and Botswana have achieved the biggest gains in life expectancy over the 15 year period of 2007-2022
+- Haiti, Zimbabwe, Eritrea, Uganda, and Botswana have achieved the biggest gains in life expectancy over the 15 year period of 2007-2022
 
 ### Insight 2: GDP vs. Life Expectancy (High-GDP vs. Low-GDP Countries)
 ```sql
@@ -200,8 +200,7 @@ Result:
 
 <img width="623" height="58" alt="image" src="https://github.com/user-attachments/assets/766a79a6-4e8d-41cc-a367-4bf42debaab9" />
 
-- What this simply means is there is a high correlation between countries with high GDP having a higher life expectancy. The top half with GDP > or = 1500 averages a total of 74.4, while the bottom half with GDP below 1500 averages a total of 63.7. Which is 10 years lower than countries with high GDP 
-
+- There is a strong positive correlation between national GDP and life expectancy: countries with a GDP of $1,500 or higher average 74.4 years, compared to 63.7 years for countries below $1,500—a 10.7-year longevity gap.
 
 ### Insight 3: Developed vs. Developing Nations Comparison
 Query:
@@ -216,13 +215,13 @@ GROUP BY Status;
 
 Result:
 
+
 <img width="245" height="71" alt="image" src="https://github.com/user-attachments/assets/6bbd9c89-451c-4c05-ae0b-881ab4bb1c18" />
 
-- Average life expectancy for developed countries is 79.2 and 67.1 for developing countries, which could easily mean that developed countries has a higher 12 years life expectancy than developing countries **BUT** with developed countries being only 32 and developing being 151, the averages easily is in favor of the developed countries. 
+- Developed countries average 79.2 years compared to 67.1 years in developing countries (a 12.1-year gap). However, because there are only 32 developed countries versus 151 developing countries in the dataset, the smaller sample size favors the average of the developed
 
 
-
-### Insight Correlation Between Adult Mortality & Life Expectancy (United States)
+### Insight 4: Correlation Between Adult Mortality & Life Expectancy (United States)
 Using a rolling total
 ```sql
 SELECT Country,
@@ -234,7 +233,7 @@ FROM world_life_expectancy
 WHERE Country LIKE '%united st%';
 ```
 Result:
-
+                                                                                                                                                                    
 
 <img width="545" height="200" alt="image" src="https://github.com/user-attachments/assets/9f4b6447-5dd7-45a2-991d-897df1985b7e" />
 
@@ -243,8 +242,13 @@ Result:
 ---
 
 ## Recommendations
-1. Because countries below the $1,500 GDP, lag nearly 10 years behind high-GDP economies, international health investments should prioritize primary care and disease prevention in low-GDP developing nations.
+1. Because countries below the $1,500 GDP lag nearly 10 years behind high-GDP economies, international health investments should prioritize primary care and disease prevention in low-GDP developing nations.
 2. Policy teams should study the turnaround strategies used by top-gaining countries **Haiti and Zimbabwe** to adapt effective vaccination and sanitation programs for slower-improving nations.
+
+
+## Limitations
+* Several developing countries contained `0` values for `GDP` and `Life expectancy` across certain years and had to be excluded (`WHERE GDP > 0` and `WHERE `Life expectancy` > 0`) during statistical calculations so unreported figures did not pull averages down.
+
 
 
 ---
