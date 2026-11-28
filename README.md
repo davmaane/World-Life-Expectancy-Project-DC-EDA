@@ -1,42 +1,56 @@
-# World-Life-Expectancy-Project-
+# World-Life-Expectancy-Project-DC-EDA
 
-# US-Household-Income-Project-DC
 📂 **[SQL Query](https://github.com/davmaane/US-Household-Income-Project-DC/blob/main/US%20Household%20Income%20Project%20DC.sql)**
 
 
 ## Table of Contents
 - [Project Overview](#project-overview)
 - [Dataset Information](#dataset-information)
+- [Key Questions Answered](#key-questions-answered)
 - [Tools & SQL Techniques Used](#tools--sql-techniques-used)
 - [Data Quality Assessment](#data-quality-assessment)
 - [Data Cleaning Process](#data-cleaning-process)
 - [Cleaned Dataset Summary](#cleaned-dataset-summary)
-
+- [Exploratory Data Analysis (EDA), Queries & Insights](#exploratory-data-analysis-eda-queries--insights)
+- [Recommendations](#recommendations)
+- [Limitations](#limitations)
 ---
 
 ## Project Overview
-Clean, reliable data is the foundation of accurate health and economic analysis. This project focuses on auditing, deduplicating, and imputing missing records in the **World Life Expectancy dataset** (2,900+ global records spanning **2007–2022**) using **MySQL**, transforming raw, incomplete country-year tables into an analysis-ready dataset.
+This is an end to end data cleaning to exploratory project. Clean, reliable data is the foundation of accurate health and economic analysis. This project focuses on reviewing, deduplicating, and populating missing records in the **World Life Expectancy dataset** (2,900+ global records spanning **2007–2022**) using **MySQL**, transforming raw, incomplete data and then following up with an exploratory data analysis.
+
 
 ---
 
 ## Dataset Information
 * **Source:** World Bank Group Observatory Data
-* **Coverage:** 193 countries from **2007 to 2022** (~2,938 raw rows, 16 columns)
+* **Coverage:** 193 countries from **2007 to 2022**
 * **Row and Columns Count:** 2941 X 18
+
+
+## Key Questions Answered
+1. Which countries achieved the biggest gains in life expectancy between 2007 and 2022?
+2. How strongly does national GDP correlate with higher average life expectancy?
+3. What is the average life expectancy gap between `Developed` and `Developing` countries?
+4. How do cumulative adult mortality rates trend over time for individual countries?
+
 
 ---
 
 ## Tools & SQL Techniques Used
 * **Database:** MySQL (MySQL Workbench)
-* **SQL Techniques:** Window Functions (`ROW_NUMBER() OVER(PARTITION BY ...)`), Self-Joins (`INNER JOIN` on `Country` and `Year ± 1`), Subqueries, String Concatenation (`CONCAT()`), `GROUP BY` / `HAVING` audits, and `UPDATE` / `DELETE` statements.
+* **Data Cleaning Techniques:** Window Functions (`ROW_NUMBER() OVER(PARTITION BY ...)`), Self-Joins (`INNER JOIN` on `Country`), Subqueries, String Concatenation (`CONCAT()`), `GROUP BY` / `HAVING`, and `UPDATE` / `DELETE` statements.
+* **EDA Techniques:** Conditional Aggregation (`CASE WHEN`), Rolling Window Sums (`SUM() OVER()`), `MIN()` / `MAX()` range calculations, `COUNT(DISTINCT)`, `GROUP BY`, and `HAVING` clauses.
+
+
 
 ---
 
 ## Data Quality Assessment
-An initial audit of the raw table revealed three primary data quality issues that would distort downstream averages and trend calculations:
-* **Duplicate Country-Year Records:** Multiple rows sharing the exact same `Country` and `Year` combination.
-* **Blank `Status` Values:** Missing `Developed` / `Developing` classifications (`''`) for countries whose status was already recorded in other years.
-* **Missing `Life expectancy` Values:** Blank longevity entries for specific country-year rows (Afghanistan 2018 and Albania 2018).
+After reviewing the raw data, the key data quality issues that would distort averages and trend calculations were:
+* Multiple rows sharing the exact same `Country` and `Year` combination.
+* Missing 'Status' classifications for countries whose status was already recorded in other years.
+* Blank 'life expectancy' column entries for specific country-year rows (Afghanistan 2018 and Albania 2018).
 
 ---
 
@@ -75,7 +89,7 @@ WHERE Row_ID IN (
 ---
 
 ### 2. Dealing With Missing Values on the `Status` Column
-Rather than dropping rows with blank `Status` fields, I populated blank fields by joining the table to itself on `Country` to backfill missing rows in the status column using populated records from the same country in other rows:
+I populated blank fields by joining the table to itself on `Country` to backfill missing rows in the status column using populated records from the same country in other rows:
 
 ```sql
 -- Backfill 'Developing' status
@@ -107,6 +121,7 @@ WHERE t1.Status = ''
 
 <img width="97" height="90" alt="image" src="https://github.com/user-attachments/assets/abe84200-c043-431b-a1e1-a50fbe33bc63" />
 
+
 ---
 
 ### 3. Dealing With Missing Values on the `Life Expentancy` Column
@@ -134,13 +149,104 @@ WHERE  t1.`Life expectancy` = '';
 
 <img width="240" height="87" alt="image" src="https://github.com/user-attachments/assets/d1519ce9-8bf9-463e-aafe-bf2ee57dc34a" />
 
+
+- no more blank fields
 ---
 
 ## Cleaned Dataset Summary
-Key milestones completed to prepare the dataset for Exploratory Data Analysis:
-* Identified and removed **3 duplicate country-year records** using `ROW_NUMBER()` and `CONCAT()`.
-* Populated all **8 missing `Status` entries** (`Developing` / `Developed`) using a self-join on `Country`.
-* Calculated and filled **2 missing `Life expectancy` values** (Afghanistan & Albania, 2018) using the midpoint average of adjacent years (ROUND((t2.`Life expectancy` + t3.`Life expectancy`) / 2, 1)).
-* **Final Verification:** Confirmed zero remaining duplicate country-year keys and zero blank strings in `Status` or `Life expectancy`, leaving **2,935 clean, analysis-ready records**.
+Key steps completed to prepare the dataset for Exploratory Data Analysis:
+* Identified and removed **3 duplicate country-year records**.
+* Populated all **8 missing `Status` entries** on the 'Status' column using a self-join .
+* Calculated and filled **2 missing values** from the `Life expectancy` column.
+* **Final Verification:** Confirmed zero remaining duplicate country-year keys and zero blank strings in `Status` or `Life expectancy`, leaving the dataset clean, and ready for analysis.
+
+
+## Exploratory Data Analysis (EDA), Queries & Insights
+
+### Insight 1: Countries with the Biggest 15-Year Gains in Life Expectancy (2007–2022)
+
+``` sql
+SELECT Country,
+ MIN(`Life expectancy`) AS min_life_exp, 
+ MAX(`Life expectancy`) AS max_life_exp,
+ round(MAX(`Life expectancy`) - MIN(`Life expectancy`),1) AS Life_increase_15_years
+FROM world_life_expectancy
+GROUP BY Country
+HAVING  MIN(`Life expectancy`) <> 0
+AND MAX(`Life expectancy`) <> 0
+ORDER BY Life_increase_15_years DESC ;
+-- Haiti and Zimbabwe have achieved the biggest gains in life expectancy
+```
+
+Result:
+
+
+<img width="547" height="207" alt="image" src="https://github.com/user-attachments/assets/d7b859e4-52c0-4cfa-ae29-cda4a828fe6d" />
+
+-  Haiti and Zimbabwe Eritrea, Uganda and Botswana have achieved the biggest gains in life expectancy over the 15 year period of 2007-2022
+
+### Insight 2: GDP vs. Life Expectancy (High-GDP vs. Low-GDP Countries)
+```sql
+SELECT 
+SUM(CASE WHEN GDP >= 1500 THEN 1 ELSE 0 END) High_GDP_Count,
+round(AVG(CASE WHEN GDP >= 1500 THEN `Life expectancy` ELSE null END),1) High_GDP_Life_expectancy,
+SUM(CASE WHEN GDP < 1500 THEN 1 ELSE 0 END) Low_GDP_Count,
+round(AVG(CASE WHEN GDP < 1500 THEN `Life expectancy` ELSE null END),1) Low_GDP_Life_expectancy
+FROM world_life_expectancy
+WHERE GDP > 0 AND `Life expectancy` > 0;
+```
+
+Result:
+
+<img width="623" height="58" alt="image" src="https://github.com/user-attachments/assets/766a79a6-4e8d-41cc-a367-4bf42debaab9" />
+
+- What this simply means is there is a high correlation between countries with high GDP having a higher life expectancy. The top half with GDP > or = 1500 averages a total of 74.4, while the bottom half with GDP below 1500 averages a total of 63.7. Which is 10 years lower than countries with high GDP 
+
+
+### Insight 3: Developed vs. Developing Nations Comparison
+Query:
+```sql
+SELECT Status,
+	COUNT(DISTINCT Country) AS Count, 
+	round(avg(`Life expectancy`),1) AS avg_life_exp
+FROM world_life_expectancy
+WHERE `Life expectancy` > 0
+GROUP BY Status;
+```
+
+Result:
+
+<img width="245" height="71" alt="image" src="https://github.com/user-attachments/assets/6bbd9c89-451c-4c05-ae0b-881ab4bb1c18" />
+
+- Average life expectancy for developed countries is 79.2 and 67.1 for developing countries, which could easily mean that developed countries has a higher 12 years life expectancy than developing countries **BUT** with developed countries being only 32 and developing being 151, the averages easily is in favor of the developed countries. 
+
+
+
+### Insight Correlation Between Adult Mortality & Life Expectancy (United States)
+Using a rolling total
+```sql
+SELECT Country,
+ Year,
+ `Life expectancy`, 
+ `Adult Mortality`,
+ SUM(`Adult Mortality`) OVER(PARTITION BY Country ORDER BY  Year) as Rolling_Total
+FROM world_life_expectancy
+WHERE Country LIKE '%united st%';
+```
+Result:
+
+
+<img width="545" height="200" alt="image" src="https://github.com/user-attachments/assets/9f4b6447-5dd7-45a2-991d-897df1985b7e" />
+
+- There is a clear **negative (inverse) correlation** between adult mortality and life expectancy. In the United States, years with lower adult mortality align with steady gains in life expectancy, while spikes in adult mortality during later years correspond directly with dips in overall life expectancy—confirming how sensitive national longevity is to adult mortality rates.
+
+---
+
+## Recommendations
+1. Because countries below the $1,500 GDP, lag nearly 10 years behind high-GDP economies, international health investments should prioritize primary care and disease prevention in low-GDP developing nations.
+2. Policy teams should study the turnaround strategies used by top-gaining countries **Haiti and Zimbabwe** to adapt effective vaccination and sanitation programs for slower-improving nations.
+
+
+---
 
 
