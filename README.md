@@ -1,6 +1,6 @@
 # World-Life-Expectancy-Project-DC-EDA
 
-📂 **[SQL Query](https://github.com/davmaane/US-Household-Income-Project-DC/blob/main/US%20Household%20Income%20Project%20DC.sql)**
+📂 **[SQL Query](https://github.com/davmaane/World-Life-Expectancy-Project-DC-EDA/blob/main/World%20Life%20Expectancy%20Project%20DC%20%26%20EDA.sql)**
 
 
 ## Table of Contents
